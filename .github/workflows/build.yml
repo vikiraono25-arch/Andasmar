@@ -18,7 +18,7 @@ jobs:
 
       - name: Unzip project
         run: |
-          unzip -o matchmenu.zip -d extracted
+          unzip -o MatchMenu.zip -d extracted
           find extracted -maxdepth 2 -type d
 
       - name: Locate gradle root

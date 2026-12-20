@@ -10,15 +10,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # penting: biar git log bisa lihat history zip
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Unzip project
+      - name: Pick newest zip & unzip
+        id: pick
         run: |
-          unzip -o MatchMenu.zip -d extracted
+          ZIP=$(git log --pretty=format: --name-only --diff-filter=AM -- '*.zip' | grep -m1 -E '\.zip$')
+          if [ -z "$ZIP" ]; then ZIP=$(ls *.zip | head -1); fi
+          echo "Using zip: $ZIP"
+          echo "zip=$ZIP" >> $GITHUB_OUTPUT
+          rm -rf extracted
+          unzip -o "$ZIP" -d extracted
           find extracted -maxdepth 2 -type d
 
       - name: Locate gradle root
@@ -39,5 +47,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug
-          path: ${{ steps.find.outputs.dir }}/app/build/outputs/apk/debug/*.apk
-
+          path: "**/app/build/outputs/apk/debug/*.apk"
